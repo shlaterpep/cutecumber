@@ -50,12 +50,6 @@
   .btn.playing .burst { background:var(--pink); }
   .btn:focus-visible { outline:4px dashed var(--white); outline-offset:4px; border-radius:50%; }
 
-  .bubble {
-    position:fixed; left:50%; bottom:28px; transform:translate(-50%,40px) rotate(-3deg); opacity:0;
-    background:var(--white); border:4px solid var(--ink); border-radius:50%/60%; padding:10px 26px;
-    font-size:1.6rem; pointer-events:none; transition:all .2s;
-  }
-  .bubble.show { opacity:1; transform:translate(-50%,0) rotate(-3deg); }
 
   @keyframes bob { 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-8px) rotate(4deg)} }
   @keyframes pop { 0%{transform:scale(1)} 25%{transform:scale(.88) rotate(-8deg)} 60%{transform:scale(1.12) rotate(6deg)} 100%{transform:scale(1)} }
@@ -80,7 +74,6 @@
   <h1>Cutecumber Board</h1>
 </header>
 <div class="grid" id="grid"></div>
-<div class="bubble" id="bubble">bloop!</div>
 
 <script>
 // To add a sound: drop the mp3 next to this file and append its name here (e.g. "002.mp3").
@@ -94,8 +87,6 @@ try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } ca
 
 const DOTS = ["--pink","--blue","--orange","--purple","--red"];
 const grid = document.getElementById("grid");
-const bubble = document.getElementById("bubble");
-let bubbleTimer;
 
 SOUNDS.forEach((src, i) => {
   const audio = new Audio(src);
@@ -115,8 +106,6 @@ SOUNDS.forEach((src, i) => {
     audio.volume = 1;
     const p = audio.play(); if (p && p.catch) p.catch(() => {});
     btn.classList.remove("playing"); void btn.offsetWidth; btn.classList.add("playing");
-    bubble.classList.add("show"); clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 900);
   });
   audio.addEventListener("ended", () => btn.classList.remove("playing"));
   grid.appendChild(btn);
