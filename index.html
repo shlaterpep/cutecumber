@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutecumber Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:#459a52; --green-dark:#2f7a3d; --yellow:#fbee47; --white:#fff; --ink:#111;
+    --pink:#e8409c; --blue:#2f9de0; --orange:#ee7a2c; --purple:#7a3fa8; --red:#e5352f;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    margin:0; min-height:100vh; padding:28px 16px 48px;
+    background:var(--green); color:var(--ink);
+    font-family:"Chewy","Marker Felt","Comic Sans MS",system-ui,sans-serif;
+    background-image:radial-gradient(rgba(255,255,255,.10) 3px, transparent 3.5px);
+    background-size:34px 34px;
+  }
+  header { text-align:center; max-width:720px; margin:0 auto 28px; }
+  .cuke { width:120px; height:auto; display:block; margin:0 auto -6px; animation:bob 2.4s ease-in-out infinite; }
+  h1 {
+    margin:0; font-weight:400; line-height:.9; letter-spacing:.01em;
+    font-size:clamp(1.7rem,8.4vw,4rem); font-weight:900; white-space:nowrap; color:var(--white);
+    -webkit-text-stroke:0; paint-order:stroke fill;
+    text-shadow:3px 3px 0 var(--ink);
+    transform:rotate(-2deg);
+  }
+  .sub { text-align:center; color:var(--white); font-size:1.15rem; margin:14px 0 26px; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:18px 12px; max-width:720px; margin:0 auto; }
+  .btn {
+    position:relative; aspect-ratio:1; border:0; padding:0; cursor:pointer; background:none;
+    font-family:inherit; color:var(--ink); font-size:2rem; transition:transform .12s;
+  }
+  .btn .burst {
+    position:absolute; inset:0; background:var(--yellow);
+    clip-path:polygon(50% 0,60% 9%,72% 4%,76% 16%,89% 15%,88% 28%,100% 33%,93% 45%,100% 57%,89% 63%,91% 76%,78% 78%,74% 91%,62% 88%,50% 100%,40% 90%,28% 96%,23% 83%,10% 85%,11% 72%,0 66%,7% 54%,0 42%,11% 36%,9% 23%,22% 21%,26% 8%,39% 12%);
+    filter:drop-shadow(3px 3px 0 var(--ink)); transition:background .1s;
+  }
+  .btn .core {
+    position:absolute; inset:24%; border-radius:50%; background:var(--white); border:4px solid var(--ink);
+    display:grid; place-items:center; letter-spacing:.04em;
+  }
+  .btn .dot { position:absolute; width:12px; height:12px; border-radius:50%; border:2px solid var(--ink); }
+  .btn:hover { transform:rotate(-6deg) scale(1.06); }
+  .btn:active, .btn.playing { animation:pop .5s ease-out; }
+  .btn.playing .burst { background:var(--pink); }
+  .btn:focus-visible { outline:4px dashed var(--white); outline-offset:4px; border-radius:50%; }
+
+  .bubble {
+    position:fixed; left:50%; bottom:28px; transform:translate(-50%,40px) rotate(-3deg); opacity:0;
+    background:var(--white); border:4px solid var(--ink); border-radius:50%/60%; padding:10px 26px;
+    font-size:1.6rem; pointer-events:none; transition:all .2s;
+  }
+  .bubble.show { opacity:1; transform:translate(-50%,0) rotate(-3deg); }
+
+  @keyframes bob { 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-8px) rotate(4deg)} }
+  @keyframes pop { 0%{transform:scale(1)} 25%{transform:scale(.88) rotate(-8deg)} 60%{transform:scale(1.12) rotate(6deg)} 100%{transform:scale(1)} }
+  @media (prefers-reduced-motion:reduce){ .cuke,.btn:active,.btn.playing{animation:none} }
+</style>
+</head>
+<body>
+<header>
+  <!-- original little cucumber -->
+  <svg class="cuke" viewBox="0 0 120 150" aria-hidden="true">
+    <g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M38 126 L34 146 L48 146 L50 128Z M70 128 L72 146 L86 146 L82 126Z" fill="#8cc9a0"/>
+      <rect x="28" y="12" width="64" height="124" rx="32" fill="#3f9a4f"/>
+      <path d="M92 70 Q112 60 110 40" fill="none"/><path d="M28 70 Q8 60 10 40" fill="none"/>
+    </g>
+    <g fill="#111"><ellipse cx="48" cy="62" rx="5" ry="7"/><ellipse cx="72" cy="62" rx="5" ry="7"/></g>
+    <g fill="#fff"><circle cx="50" cy="59" r="2"/><circle cx="74" cy="59" r="2"/></g>
+    <ellipse cx="38" cy="78" rx="7" ry="4.5" fill="#ff8fb8"/><ellipse cx="82" cy="78" rx="7" ry="4.5" fill="#ff8fb8"/>
+    <path d="M52 80 Q60 90 68 80" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#2a7a38"><circle cx="44" cy="30" r="2.5"/><circle cx="76" cy="34" r="2.5"/><circle cx="60" cy="108" r="2.5"/><circle cx="42" cy="100" r="2.5"/><circle cx="78" cy="102" r="2.5"/></g>
+  </svg>
+  <h1>Cutecumber Board</h1>
+</header>
+<div class="grid" id="grid"></div>
+<div class="bubble" id="bubble">bloop!</div>
+
+<script>
+// To add a sound: drop the mp3 in /sounds and append its path here (e.g. "sounds/002.mp3").
+// Buttons are numbered automatically: 001, 002, 003...
+const SOUNDS = [
+  "sounds/001.mp3",
+];
+
+// Play through the media channel so the iPhone silent switch doesn't mute it (iOS 17+)
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+
+const DOTS = ["--pink","--blue","--orange","--purple","--red"];
+const grid = document.getElementById("grid");
+const bubble = document.getElementById("bubble");
+let bubbleTimer;
+
+SOUNDS.forEach((src, i) => {
+  const audio = new Audio(src);
+  audio.preload = "auto";
+  const btn = document.createElement("button");
+  btn.className = "btn";
+  btn.setAttribute("aria-label", "Play sound " + String(i+1).padStart(3,"0"));
+  btn.innerHTML = '<span class="burst"></span><span class="core">' + String(i+1).padStart(3,"0") + '</span>';
+  [[8,40],[78,12],[84,70],[20,82]].forEach(([x,y], k) => {
+    const d = document.createElement("span");
+    d.className = "dot";
+    d.style.cssText = "left:"+x+"%;top:"+y+"%;background:var("+DOTS[(i+k)%DOTS.length]+")";
+    btn.appendChild(d);
+  });
+  btn.addEventListener("click", () => {
+    audio.currentTime = 0;
+    audio.volume = 1;
+    const p = audio.play(); if (p && p.catch) p.catch(() => {});
+    btn.classList.remove("playing"); void btn.offsetWidth; btn.classList.add("playing");
+    bubble.classList.add("show"); clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 900);
+  });
+  audio.addEventListener("ended", () => btn.classList.remove("playing"));
+  grid.appendChild(btn);
+});
+</script>
+</body>
+</html>
