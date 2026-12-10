@@ -68,7 +68,11 @@
     <g fill="#111"><ellipse cx="48" cy="62" rx="5" ry="7"/><ellipse cx="72" cy="62" rx="5" ry="7"/></g>
     <g fill="#fff"><circle cx="50" cy="59" r="2"/><circle cx="74" cy="59" r="2"/></g>
     <ellipse cx="38" cy="78" rx="7" ry="4.5" fill="#ff8fb8"/><ellipse cx="82" cy="78" rx="7" ry="4.5" fill="#ff8fb8"/>
-    <path d="M52 80 Q60 90 68 80" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+    <path id="mouthSmile" d="M52 80 Q60 90 68 80" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+    <g id="mouthOpen" style="opacity:0">
+      <ellipse cx="60" cy="85" rx="8" ry="7" fill="#7a1f2b" stroke="#111" stroke-width="3.5"/>
+      <ellipse cx="60" cy="89" rx="4.5" ry="2.6" fill="#ff7aa8"/>
+    </g>
     <g fill="#2a7a38"><circle cx="44" cy="30" r="2.5"/><circle cx="76" cy="34" r="2.5"/><circle cx="60" cy="108" r="2.5"/><circle cx="42" cy="100" r="2.5"/><circle cx="78" cy="102" r="2.5"/></g>
   </svg>
   <h1>Cutecumber Board</h1>
@@ -86,6 +90,30 @@ const SOUNDS = [
 
 // Play through the media channel so the iPhone silent switch doesn't mute it (iOS 17+)
 try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+
+// Mascot talks while any sound is playing
+const playing = new Set();
+const mouthOpen = document.getElementById("mouthOpen");
+const mouthSmile = document.getElementById("mouthSmile");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setMouth(open) {
+  mouthOpen.style.opacity = open > 0.05 ? 1 : 0;
+  mouthOpen.style.transformBox = "fill-box";
+  mouthOpen.style.transformOrigin = "50% 20%";
+  mouthOpen.style.transform = "scaleY(" + Math.max(open, 0.01) + ") scaleX(" + (0.8 + open * 0.3) + ")";
+  mouthSmile.style.opacity = open > 0.05 ? 0 : 1;
+}
+let last = 0;
+(function talk() {
+  if (playing.size && !reduceMotion) {
+    // flap at roughly speech speed, with varying openness
+    const t = performance.now();
+    if (t - last > 85) { setMouth(Math.random() < 0.2 ? 0.15 : 0.45 + Math.random() * 0.55); last = t; }
+  } else if (mouthOpen.style.opacity !== "0") {
+    setMouth(0);
+  }
+  requestAnimationFrame(talk);
+})();
 
 const DOTS = ["--pink","--blue","--orange","--purple","--red"];
 const grid = document.getElementById("grid");
@@ -106,10 +134,11 @@ SOUNDS.forEach((src, i) => {
   btn.addEventListener("click", () => {
     audio.currentTime = 0;
     audio.volume = 1;
+    playing.add(audio);
     const p = audio.play(); if (p && p.catch) p.catch(() => {});
     btn.classList.remove("playing"); void btn.offsetWidth; btn.classList.add("playing");
   });
-  audio.addEventListener("ended", () => btn.classList.remove("playing"));
+  audio.addEventListener("ended", () => { btn.classList.remove("playing"); playing.delete(audio); });
   grid.appendChild(btn);
 });
 </script>
