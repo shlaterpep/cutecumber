@@ -95,7 +95,6 @@ try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } ca
 const playing = new Set();
 const mouthOpen = document.getElementById("mouthOpen");
 const mouthSmile = document.getElementById("mouthSmile");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function setMouth(open) {
   mouthOpen.style.opacity = open > 0.05 ? 1 : 0;
   mouthOpen.style.transformBox = "fill-box";
@@ -103,15 +102,10 @@ function setMouth(open) {
   mouthOpen.style.transform = "scaleY(" + Math.max(open, 0.01) + ") scaleX(" + (0.8 + open * 0.3) + ")";
   mouthSmile.style.opacity = open > 0.05 ? 0 : 1;
 }
-let last = 0;
+let wasOpen = false;
 (function talk() {
-  if (playing.size && !reduceMotion) {
-    // flap at roughly speech speed, with varying openness
-    const t = performance.now();
-    if (t - last > 85) { setMouth(Math.random() < 0.2 ? 0.15 : 0.45 + Math.random() * 0.55); last = t; }
-  } else if (mouthOpen.style.opacity !== "0") {
-    setMouth(0);
-  }
+  const open = playing.size > 0;
+  if (open !== wasOpen) { setMouth(open ? 1 : 0); wasOpen = open; }
   requestAnimationFrame(talk);
 })();
 
